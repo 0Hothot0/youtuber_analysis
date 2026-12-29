@@ -4,14 +4,13 @@ A comprehensive system for analyzing financial YouTubers' stock recommendations 
 
 ## 🎯 Project Overview
 
-This system analyzes 5 financial YouTubers' videos to extract stock recommendations, evaluate comment sentiment, and predict recommendation accuracy over multiple time periods (1 month, 3 months, 6 months, 1 year, 2 years).
+This system analyzes 337 videos from 4 financial YouTubers to extract stock recommendations, evaluate comment sentiment, and predict recommendation accuracy over multiple time periods (1 month, 3 months, 6 months, 1 year, 2 years).
 
 **Analyzed YouTubers:**
 - Joseph Hogue (Let's Talk Money! with Joseph Hogue, CFA)
 - Tom Nash
 - Fin Tek
 - Invest with Henry
-- Paul Thomas Investing
 
 ## ✨ Key Features
 
@@ -27,7 +26,6 @@ This system analyzes 5 financial YouTubers' videos to extract stock recommendati
 - **VADER** sentiment analysis (free, no API costs)
 - Analyzes top 50 comments per video
 - Returns sentiment scores (-1 to +1)
-- Processed 1,327+ videos successfully
 
 ### 3. Multi-Period Stock Return Tracking
 - Calculates actual stock returns over 5 time periods
@@ -36,7 +34,8 @@ This system analyzes 5 financial YouTubers' videos to extract stock recommendati
 - Threshold: ±5% for neutral predictions
 
 ### 4. Time Series Data Export
-- **25 Excel files** (5 YouTubers × 5 periods)
+- **20 Excel files** used in the final study (4 YouTubers × 5 periods)
+  - The export script also covers Paul Thomas Investing, who is not part of the final study
 - **80/20 train/test split** with no temporal overlap
 - **12 input features + 1 target variable (class)**
   - Engagement metrics (likes, comments, views)
@@ -46,15 +45,15 @@ This system analyzes 5 financial YouTubers' videos to extract stock recommendati
 
 ## 📊 Dataset Statistics
 
-| YouTuber | Total Videos | Unique Stocks | Data Range |
-|----------|--------------|---------------|------------|
-| Joseph Hogue | 466 | 247 | Dec 2022 - Jan 2024 |
-| Tom Nash | 123 | 32 | Mar 2023 - Jan 2024 |
-| Fin Tek | 114 | 35 | Nov 2023 - Jan 2024 |
-| Invest with Henry | 251 | 43 | Apr 2023 - Jan 2024 |
-| Paul Thomas | 66 | 31 | Jul 2022 - Jan 2024 |
+| YouTuber | Videos (Train / Test) | Total Videos | Samples* | Unique Stocks | Train Period | Test Period |
+|----------|-----------------------|--------------|----------|---------------|--------------|-------------|
+| Joseph Hogue | 76 / 16 | 92 | 466 | 247 | 2022/12/13 - 2023/11/03 | 2023/11/08 - 2024/01/22 |
+| Tom Nash | 66 / 11 | 77 | 123 | 32 | 2023/03/10 - 2023/11/09 | 2023/11/10 - 2024/01/26 |
+| Fin Tek | 76 / 15 | 91 | 114 | 35 | 2023/11/23 - 2024/01/13 | 2024/01/13 - 2024/01/28 |
+| Invest with Henry | 63 / 14 | 77 | 251 | 43 | 2023/04/24 - 2023/12/16 | 2023/12/16 - 2024/01/26 |
+| **Total** | **281 / 56** | **337** | **954** | | | |
 
-**Total:** 1,020 videos analyzing 388 unique stocks
+\* One video can discuss several stocks, and each video-stock pair is one sample. A few samples are missing in some periods (6-month Joseph Hogue: 464; 2-year Invest with Henry: 226).
 
 ## 🛠️ Installation
 
@@ -104,7 +103,7 @@ python3 scripts/create_multi_period_joseph.py
 python3 scripts/create_multi_period_tom_nash.py
 python3 scripts/create_multi_period_fintek.py
 python3 scripts/create_multi_period_henry.py
-python3 scripts/create_multi_period_paul.py
+python3 scripts/create_multi_period_paul.py      # not part of the final study
 ```
 
 ### Export to Excel
@@ -112,7 +111,7 @@ python3 scripts/create_multi_period_paul.py
 ```bash
 # Export all YouTubers with time series split
 python3 scripts/export_all_5periods_complete.py
-# Output: exports/all_5periods_timeseries/*.xlsx (25 files)
+# Output: exports/all_5periods_timeseries/*.xlsx (25 files, including 5 for Paul Thomas)
 ```
 
 ## 📁 Project Structure
@@ -188,20 +187,23 @@ This dataset is suitable for:
 
 ## 📊 Key Findings
 
-### Prediction Accuracy by Period
+### SVM Accuracy by Period
 
-| YouTuber | 1 Month | 3 Months | 6 Months | 1 Year | 2 Years |
-|----------|---------|----------|----------|--------|---------|
-| Joseph Hogue | 31.1% | 30.0% | 38.6% | 36.3% | **42.7%** |
-| Tom Nash | 41.5% | 55.3% | 37.4% | 45.5% | **94.3%** |
-| Fin Tek | 57.0% | 49.1% | 44.7% | **64.0%** | 58.8% |
-| Invest with Henry | 39.0% | 34.7% | 32.3% | 34.3% | 29.1% |
-| Paul Thomas | 25.8% | 18.2% | 18.2% | 15.2% | 24.2% |
+Accuracy (%) of a soft-margin Support Vector Machine (SVM), shown as **train / test**. The best test result for each YouTuber is in bold.
+
+| Dataset | 1 Month | 3 Months | 6 Months | 1 Year | 2 Years |
+|---------|---------|----------|----------|--------|---------|
+| Joseph Hogue | 69.09 / 68.09 | 70.70 / 67.02 | 62.10 / 58.06 | 68.82 / 72.34 | 76.34 / **84.04** |
+| Tom Nash | 67.35 / 36.00 | 71.43 / 52.00 | 61.22 / 68.00 | 62.24 / 76.00 | 94.90 / **92.00** |
+| Fin Tek | 62.64 / 52.17 | 69.23 / 52.17 | 72.53 / 39.13 | 76.92 / **78.26** | 75.82 / 73.91 |
+| Invest with Henry | 58.16 / 72.55 | 72.00 / 76.00 | 74.00 / 76.00 | 81.50 / 84.31 | 92.00 / **88.24** |
+| All four combined | 61.63 / 65.28 | 63.86 / 60.62 | 61.89 / 64.58 | 73.32 / **79.79** | 78.58 / 77.72 |
 
 **Notable Insights:**
-- Tom Nash shows exceptional long-term accuracy (94.3% for 2-year predictions)
-- Fin Tek performs best at 1-year timeframe (64.0%)
-- Short-term predictions are generally less reliable across all YouTubers
+- Long-term predictions (1-2 years) are more accurate than short-term ones (1-6 months)
+- Tom Nash (92.00%) and Invest with Henry (88.24%) have the highest 2-year test accuracy
+- Accuracy alone can mislead when classes are imbalanced. The 2-year Tom Nash model predicts every sample as class 1 (TPR 100%, TNR 0%), while the 2-year Invest with Henry model is balanced (TPR 85.71%, TNR 83.33%)
+- `video_sentiment` is the most influential feature at 1 year and 2 years for every YouTuber except Tom Nash (`long_term_focus` at 1 year, `comment_sentiment` at 2 years)
 
 ### Most Recommended Stocks
 
@@ -209,7 +211,6 @@ This dataset is suitable for:
 **Tom Nash:** TSLA (39), PLTR (35), NVDA (8)
 **Fin Tek:** SOFI (8), SNOW (8), CRWD (8)
 **Invest with Henry:** TSLA (37), AAPL (26), SPY (23)
-**Paul Thomas:** NIO (8), PSNY (7), ILUS (7)
 
 ## 🔧 API Quota Considerations
 
@@ -256,6 +257,6 @@ This project is for academic and research use.
 
 ---
 
-**Last Updated:** March 2026
+**Last Updated:** December 2026
 **Repository:** https://github.com/0Hothot0/youtuber_analysis
-**Branch:** dev
+**Branch:** main
