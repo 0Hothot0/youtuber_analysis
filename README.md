@@ -4,7 +4,7 @@ A comprehensive system for analyzing financial YouTubers' stock recommendations 
 
 ## 🎯 Project Overview
 
-This system analyzes 337 videos from 4 financial YouTubers to extract stock recommendations, evaluate comment sentiment, and predict recommendation accuracy over multiple time periods (1 month, 3 months, 6 months, 1 year, 2 years).
+This system analyzes 337 videos from 4 financial YouTubers to extract stock recommendations, evaluate comment sentiment, and predict whether the stock price rises or falls over multiple time periods (1 month, 3 months, 6 months, 1 year, 2 years).
 
 **Analyzed YouTubers:**
 - Joseph Hogue (Let's Talk Money! with Joseph Hogue, CFA)
@@ -15,7 +15,7 @@ This system analyzes 337 videos from 4 financial YouTubers to extract stock reco
 ## ✨ Key Features
 
 ### 1. AI-Powered Video Analysis
-- **Gemini 2.0 Flash** integration for multi-stock detection per video
+- **Gemini 3.1 Pro** integration for multi-stock detection per video
 - Extracts 17 financial indicators including:
   - Video sentiment, financial ratios, celebrity mentions
   - Relevancy, long-term competitiveness, short-term focus
@@ -30,8 +30,7 @@ This system analyzes 337 videos from 4 financial YouTubers to extract stock reco
 ### 3. Multi-Period Stock Return Tracking
 - Calculates actual stock returns over 5 time periods
 - Integrates with Yahoo Finance for historical prices
-- Binary classification: prediction correct (1) or incorrect (-1)
-- Threshold: ±5% for neutral predictions
+- Binary classification by the stock return from the publish date to the end of each period: positive return (1) or negative return (-1)
 
 ### 4. Time Series Data Export
 - **20 Excel files** used in the final study (4 YouTubers × 5 periods)
@@ -167,7 +166,7 @@ Each Excel file contains 2 sheets:
 12. `stock_price_growth_trend` - Price trend analysis
 
 **Target Variable:**
-- `class` - Prediction accuracy (1=correct, -1=incorrect)
+- `class` - Stock return over the period (1=positive, -1=negative)
 
 ### Database Schema
 
@@ -179,7 +178,7 @@ Each Excel file contains 2 sheets:
 ## 🎓 Research Use Cases
 
 This dataset is suitable for:
-- **Machine Learning**: Binary classification of stock recommendation accuracy
+- **Machine Learning**: Binary classification of stock price direction (up or down)
 - **Sentiment Analysis**: Correlation between sentiment and stock performance
 - **Time Series Analysis**: Performance prediction across different periods
 - **Natural Language Processing**: Video content analysis
